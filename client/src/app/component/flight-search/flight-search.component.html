@@ -1,1 +1,375 @@
-//write required code here!
+<div class="fs-page">
+
+  <!-- Page Header -->
+  <div class="fs-page-header">
+    <div class="fs-header-inner">
+      <h2 class="fs-title">
+        <i class="fa-solid fa-magnifying-glass-location"></i>
+        Search Flights
+      </h2>
+      <p class="fs-subtitle">Find the best routes at the best prices</p>
+    </div>
+  </div>
+
+  <div class="fs-container">
+
+    <!-- Search Form Card -->
+    <div class="fs-search-card">
+      <div class="fs-search-header">
+        <i class="fa-solid fa-plane-departure"></i>
+        <span>Find Your Flight</span>
+      </div>
+      <form [formGroup]="searchForm" (ngSubmit)="search()" class="fs-form">
+        <div class="fs-fields">
+
+          <div class="fs-field">
+            <label class="fs-label"><i class="fa-solid fa-plane-departure"></i> From</label>
+            <input class="fs-input" formControlName="source" list="sourceList"
+              placeholder="e.g. Delhi"
+              [class.is-invalid]="searchForm.get('source')?.invalid && (searchForm.get('source')?.touched || searchAttempted)">
+            <datalist id="sourceList">
+              <option *ngFor="let s of sourceList" [value]="s"></option>
+            </datalist>
+            <div class="ba-field-error" *ngIf="searchForm.get('source')?.errors?.['required'] && (searchForm.get('source')?.touched || searchAttempted)">
+              Please enter a departure city
+            </div>
+          </div>
+
+          <div class="fs-swap-icon"><i class="fa-solid fa-right-left"></i></div>
+
+          <div class="fs-field">
+            <label class="fs-label"><i class="fa-solid fa-plane-arrival"></i> To</label>
+            <input class="fs-input" formControlName="destination" list="destList"
+              placeholder="e.g. Mumbai"
+              [class.is-invalid]="searchForm.get('destination')?.invalid && (searchForm.get('destination')?.touched || searchAttempted)">
+            <datalist id="destList">
+              <option *ngFor="let d of destinationList" [value]="d"></option>
+            </datalist>
+            <div class="ba-field-error" *ngIf="searchForm.get('destination')?.errors?.['required'] && (searchForm.get('destination')?.touched || searchAttempted)">
+              Please enter a destination city
+            </div>
+            <div class="ba-field-error" *ngIf="searchForm.errors?.['sameCity'] && (searchForm.get('destination')?.touched || searchAttempted)">
+              Source and destination cannot be the same city. Please choose different cities.
+            </div>
+          </div>
+
+          <div class="fs-field fs-field-date">
+            <label class="fs-label"><i class="fa-solid fa-calendar"></i> Date</label>
+            <input type="date" class="fs-input" formControlName="date" [min]="minDate"
+              [class.is-invalid]="searchForm.get('date')?.invalid && (searchForm.get('date')?.touched || searchAttempted)">
+            <div class="ba-field-error" *ngIf="searchForm.get('date')?.errors?.['required'] && (searchForm.get('date')?.touched || searchAttempted)">
+              Please select a travel date
+            </div>
+          </div>
+
+          <div class="fs-field fs-field-travellers">
+            <label class="fs-label"><i class="fa-solid fa-users"></i> Travellers & Class</label>
+            <div class="dropdown traveler-dropdown position-relative">
+              <button type="button" class="fs-traveller-btn" (click)="toggleDropdown($event)" [attr.aria-expanded]="dropdownOpen">
+                <i class="fa-solid fa-person-walking-luggage"></i>
+                {{ travelerSummary }}
+                <i class="fa-solid fa-chevron-down fs-chevron"></i>
+              </button>
+              <div class="fs-dropdown-panel traveller-panel" *ngIf="dropdownOpen" (click)="$event.stopPropagation()">
+                <div class="fs-traveller-row">
+                  <span><i class="fa-solid fa-person"></i> Adults</span>
+                  <div class="fs-counter">
+                    <button type="button" class="fs-cnt-btn" (click)="updateTravelerCount('adult', -1, $event)">−</button>
+                    <span class="fs-cnt-val">{{ searchForm.get('adult')?.value }}</span>
+                    <button type="button" class="fs-cnt-btn" (click)="updateTravelerCount('adult', 1, $event)">+</button>
+                  </div>
+                </div>
+                <div class="fs-traveller-row">
+                  <span><i class="fa-solid fa-child"></i> Children</span>
+                  <div class="fs-counter">
+                    <button type="button" class="fs-cnt-btn" (click)="updateTravelerCount('child', -1, $event)">−</button>
+                    <span class="fs-cnt-val">{{ searchForm.get('child')?.value }}</span>
+                    <button type="button" class="fs-cnt-btn" (click)="updateTravelerCount('child', 1, $event)">+</button>
+                  </div>
+                </div>
+                <div class="fs-traveller-row">
+                  <span><i class="fa-solid fa-baby"></i> Infants</span>
+                  <div class="fs-counter">
+                    <button type="button" class="fs-cnt-btn" (click)="updateTravelerCount('infant', -1, $event)">−</button>
+                    <span class="fs-cnt-val">{{ searchForm.get('infant')?.value }}</span>
+                    <button type="button" class="fs-cnt-btn" (click)="updateTravelerCount('infant', 1, $event)">+</button>
+                  </div>
+                </div>
+                <div class="fs-class-select-wrap">
+                  <label class="fs-dp-label">Class</label>
+                  <select class="fs-class-select" formControlName="travelClass">
+                    <option>Economy</option>
+                    <option>Business</option>
+                    <option>First</option>
+                  </select>
+                </div>
+                <button type="button" class="fs-apply-btn" (click)="applyTravellers()">
+                  <i class="fa-solid fa-check"></i> Done
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="fs-field fs-field-btn">
+            <label class="fs-label-hidden">Search</label>
+            <button type="submit" class="fs-search-btn" [disabled]="isSearching || searchForm.invalid">
+              <span *ngIf="isSearching" class="spinner-border spinner-border-sm"></span>
+              <i *ngIf="!isSearching" class="fa-solid fa-magnifying-glass"></i>
+              {{ isSearching ? 'Searching...' : 'Search' }}
+            </button>
+          </div>
+
+        </div>
+      </form>
+    </div>
+
+    <!-- Error -->
+    <div class="fs-alert fs-alert-danger" *ngIf="showError && !selectedFlight">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      {{ errorMessage }}
+    </div>
+
+    <!-- Loading -->
+    <div class="fs-loading" *ngIf="isSearching">
+      <div class="fs-loading-plane"><i class="fa-solid fa-plane"></i></div>
+      <p>Searching available flights…</p>
+    </div>
+
+    <!-- No results -->
+    <div class="fs-empty" *ngIf="searchAttempted && !isSearching && flights.length === 0">
+      <i class="fa-solid fa-plane-circle-xmark"></i>
+      <p>No confirmed flights found for this route and date.</p>
+      <small>Flights appear after a pilot is assigned and accepts the schedule.</small>
+    </div>
+
+    <!-- Results -->
+    <div class="fs-results" *ngIf="flights.length > 0 && !isSearching">
+      <div class="fs-results-header">
+        <h5><i class="fa-solid fa-list-check"></i> Available Flights</h5>
+        <span class="fs-count-badge">{{ flights.length }} result{{ flights.length !== 1 ? 's' : '' }}</span>
+      </div>
+
+      <!-- Flight cards for mobile -->
+      <div class="fs-flight-cards">
+        <div class="fs-flight-card" *ngFor="let f of flights; let i = index">
+          <div class="ffc-header">
+            <span class="ffc-num"><i class="fa-solid fa-plane"></i> {{ f.flight_number }}</span>
+            <span class="ffc-price">₹{{ f.price }}</span>
+          </div>
+          <div class="ffc-route">
+            <span class="ffc-city">{{ f.source }}</span>
+            <span class="ffc-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+            <span class="ffc-city">{{ f.destination }}</span>
+          </div>
+          <div class="ffc-details">
+            <span><i class="fa-solid fa-calendar"></i> {{ f.departureDate }}</span>
+            <span><i class="fa-solid fa-clock"></i> {{ f.departureTime }} → {{ f.arrivalTime }}</span>
+            <span><i class="fa-solid fa-seat"></i> {{ f.available_seats }} seats left</span>
+          </div>
+          <button class="ffc-book-btn" (click)="viewFlight(f)">
+            <i class="fa-solid fa-ticket"></i> View &amp; Book
+          </button>
+        </div>
+      </div>
+
+      <!-- Table for desktop -->
+      <div class="fs-table-wrap">
+        <table class="fs-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Flight</th>
+              <th>Route</th>
+              <th>Date</th>
+              <th>Departure</th>
+              <th>Arrival</th>
+              <th>Seats</th>
+              <th>Price</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let f of flights; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td class="flt-num">{{ f.flight_number }}</td>
+              <td>{{ f.source }} <i class="fa-solid fa-arrow-right flt-arrow"></i> {{ f.destination }}</td>
+              <td>{{ f.departureDate }}</td>
+              <td>{{ f.departureTime }}</td>
+              <td>{{ f.arrivalTime }}</td>
+              <td>
+                <span class="seats-badge" [class.seats-low]="f.available_seats < 5">
+                  {{ f.available_seats }}
+                </span>
+              </td>
+              <td class="flt-price">₹{{ f.price }}</td>
+              <td>
+                <button class="fs-book-btn" (click)="viewFlight(f)">
+                  <i class="fa-solid fa-ticket"></i> Book
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div class="fs-modal-overlay modal d-block booking-modal" *ngIf="selectedFlight" tabindex="-1">
+      <div class="fs-modal modal-dialog modal-lg">
+        <div class="fs-modal-content modal-content">
+          <div class="fs-modal-header modal-header">
+            <div class="fs-modal-title-wrap">
+              <div class="fs-modal-icon"><i class="fa-solid fa-plane"></i></div>
+              <div>
+                <h5 class="modal-title fs-modal-title">Flight {{ selectedFlight.flight_number }}</h5>
+                <span class="fs-modal-route">{{ selectedFlight.source }} → {{ selectedFlight.destination }}</span>
+              </div>
+            </div>
+            <button type="button" class="btn-close" (click)="closeModal()" [disabled]="isBooking"></button>
+          </div>
+
+          <div class="modal-body fs-modal-body">
+            <div class="fs-flight-info-grid">
+              <div class="fi-item">
+                <span class="fi-label"><i class="fa-solid fa-route"></i> Route</span>
+                <span class="fi-val">{{ selectedFlight.source }} → {{ selectedFlight.destination }}</span>
+              </div>
+              <div class="fi-item">
+                <span class="fi-label"><i class="fa-solid fa-couch"></i> Class</span>
+                <span class="fi-val">{{ searchForm.get('travelClass')?.value }}</span>
+              </div>
+              <div class="fi-item">
+                <span class="fi-label"><i class="fa-solid fa-calendar"></i> Date</span>
+                <span class="fi-val">{{ selectedFlight.departureDate }}</span>
+              </div>
+              <div class="fi-item">
+                <span class="fi-label"><i class="fa-solid fa-clock"></i> Departure</span>
+                <span class="fi-val">{{ selectedFlight.departureTime }}</span>
+              </div>
+              <div class="fi-item">
+                <span class="fi-label"><i class="fa-solid fa-users"></i> Travellers</span>
+                <span class="fi-val">
+                  {{ travelerSummary }}
+                  <div class="modal-traveller-dropdown position-relative d-inline-block ms-2">
+                    <button type="button" class="fs-change-btn" (click)="toggleModalTravellers($event)">
+                      <i class="fa-solid fa-pen-to-square"></i> Change
+                    </button>
+                    <div class="fs-dropdown-panel traveller-panel" *ngIf="modalTravellerOpen" (click)="$event.stopPropagation()">
+                      <div class="fs-traveller-row">
+                        <span>Adults</span>
+                        <div class="fs-counter">
+                          <button type="button" class="fs-cnt-btn" (click)="updateTravelerCount('adult', -1, $event)">−</button>
+                          <span class="fs-cnt-val">{{ searchForm.get('adult')?.value }}</span>
+                          <button type="button" class="fs-cnt-btn" (click)="updateTravelerCount('adult', 1, $event)">+</button>
+                        </div>
+                      </div>
+                      <div class="fs-traveller-row">
+                        <span>Children</span>
+                        <div class="fs-counter">
+                          <button type="button" class="fs-cnt-btn" (click)="updateTravelerCount('child', -1, $event)">−</button>
+                          <span class="fs-cnt-val">{{ searchForm.get('child')?.value }}</span>
+                          <button type="button" class="fs-cnt-btn" (click)="updateTravelerCount('child', 1, $event)">+</button>
+                        </div>
+                      </div>
+                      <div class="fs-traveller-row">
+                        <span>Infants</span>
+                        <div class="fs-counter">
+                          <button type="button" class="fs-cnt-btn" (click)="updateTravelerCount('infant', -1, $event)">−</button>
+                          <span class="fs-cnt-val">{{ searchForm.get('infant')?.value }}</span>
+                          <button type="button" class="fs-cnt-btn" (click)="updateTravelerCount('infant', 1, $event)">+</button>
+                        </div>
+                      </div>
+                      <div class="fs-class-select-wrap">
+                        <label class="fs-dp-label">Class</label>
+                        <select class="fs-class-select" formControlName="travelClass">
+                          <option>Economy</option>
+                          <option>Business</option>
+                          <option>First</option>
+                        </select>
+                      </div>
+                      <p class="fs-seats-note"><i class="fa-solid fa-info-circle"></i> Seats needed: {{ totalTravelers }} (infants excluded)</p>
+                      <button type="button" class="fs-apply-btn" (click)="applyTravellers()">
+                        <i class="fa-solid fa-check"></i> Apply
+                      </button>
+                    </div>
+                  </div>
+                </span>
+              </div>
+              <div class="fi-item fi-total">
+                <span class="fi-label"><i class="fa-solid fa-indian-rupee-sign"></i> Total</span>
+                <span class="fi-val fi-price">₹{{ totalPrice }}</span>
+              </div>
+              <div class="fi-item fi-seats-row">
+                <span class="fi-label"><i class="fa-solid fa-chair"></i> Selected Seats</span>
+                <span class="fi-val">{{ seatSelectionLabel }}</span>
+              </div>
+            </div>
+
+            <app-seat
+              [flightId]="selectedFlight.id"
+              [seats]="seats"
+              [maxSelectable]="totalTravelers"
+              [selectedSeats]="selectedSeatNumbers"
+              (seatSelected)="onSeatSelected($event)">
+            </app-seat>
+
+            <div class="fs-alert fs-alert-success mt-3" *ngIf="showMessage">
+              <i class="fa-solid fa-circle-check"></i> {{ responseMessage }}
+            </div>
+            <div class="fs-alert fs-alert-danger mt-3" *ngIf="showError">
+              <i class="fa-solid fa-triangle-exclamation"></i> {{ errorMessage }}
+            </div>
+          </div>
+
+          <div class="modal-footer fs-modal-footer">
+
+            <!-- Payment status banners -->
+            <div class="w-100 mb-2" *ngIf="paymentState === 'processing'">
+              <div class="fs-alert fs-alert-info">
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                Processing your payment, please wait…
+              </div>
+            </div>
+            <div class="w-100 mb-2" *ngIf="paymentState === 'success'">
+              <div class="fs-alert fs-alert-success">
+                <i class="fa-solid fa-circle-check me-2"></i>
+                Payment confirmed! Redirecting…
+              </div>
+            </div>
+            <div class="w-100 mb-2" *ngIf="paymentState === 'failed'">
+              <div class="fs-alert fs-alert-danger">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                {{ errorMessage }}
+              </div>
+            </div>
+
+            <button class="fs-close-btn"
+              (click)="closeModal()"
+              [disabled]="isBooking || paymentState === 'processing'">
+              <i class="fa-solid fa-xmark"></i> Close
+            </button>
+
+            <!-- Pay Now button (replaces Confirm Booking) -->
+            <button class="fs-confirm-btn razorpay-btn"
+              (click)="bookSelectedFlight()"
+              [disabled]="isBooking || paymentState === 'processing' || paymentState === 'success' || selectedSeatNumbers.length < totalTravelers">
+              <span *ngIf="isBooking || paymentState === 'processing'" class="spinner-border spinner-border-sm"></span>
+              <ng-container *ngIf="paymentState === 'idle' || paymentState === 'failed'">
+                <i class="fa-solid fa-indian-rupee-sign"></i>
+                Pay ₹{{ totalPrice }} with Razorpay
+              </ng-container>
+              <ng-container *ngIf="paymentState === 'processing'">
+                Processing…
+              </ng-container>
+              <ng-container *ngIf="paymentState === 'success'">
+                <i class="fa-solid fa-check-circle"></i> Paid!
+              </ng-container>
+            </button>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

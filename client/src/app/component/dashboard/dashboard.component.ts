@@ -7,6 +7,15 @@ import { AuthService } from '../../../services/auth.service';
   styleUrls: ['./dashboard.component.scss']
 })
 export class DashboardComponent {
- 
-  //write required code here!
+
+  constructor(public authService: AuthService) {}
+
+  get role(): string {
+    return this.authService.getRole;
+  }
+
+  // BUG FIX: Added so dashboard can greet user by name
+  get username(): string {
+    return this.authService.getUsername();
+  }
 }

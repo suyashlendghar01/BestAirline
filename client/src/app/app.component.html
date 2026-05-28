@@ -1,1 +1,128 @@
-//write required code here!
+<nav class="ba-navbar">
+  <div class="ba-navbar-inner">
+
+    <a class="ba-brand" routerLink="/">
+      <div class="ba-brand-icon">
+        <i class="fa-solid fa-plane"></i>
+      </div>
+      <div class="ba-brand-text">
+        <span class="ba-brand-name">Bharat Airlines</span>
+        <span class="ba-brand-tagline">Fly with Pride</span>
+      </div>
+    </a>
+
+    <button class="ba-nav-toggle" id="navToggle" data-bs-toggle="collapse" data-bs-target="#baNavMenu"
+      aria-controls="baNavMenu" aria-expanded="false" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+
+    <div class="collapse ba-nav-collapse" id="baNavMenu">
+      <ul class="ba-nav-list">
+
+        <ng-container *ngIf="isLoggedIn && role === 'ADMIN'">
+          <li class="ba-nav-item">
+            <a class="ba-nav-link" routerLink="/add_flights" routerLinkActive="active">
+              <i class="fa-solid fa-plane-departure"></i> Manage Flights
+            </a>
+          </li>
+          <li class="ba-nav-item">
+            <a class="ba-nav-link" routerLink="/view_all_user" routerLinkActive="active">
+              <i class="fa-solid fa-ticket"></i> All Bookings
+            </a>
+          </li>
+          <li class="ba-nav-item">
+            <a class="ba-nav-link" routerLink="/assign_pilot" routerLinkActive="active">
+              <i class="fa-solid fa-user-tie"></i> Assign Pilots
+            </a>
+          </li>
+          <li class="ba-nav-item">
+            <a class="ba-nav-link" routerLink="/my_profile" routerLinkActive="active">
+              <i class="fa-solid fa-circle-user"></i> My Profile
+            </a>
+          </li>
+        </ng-container>
+
+        <ng-container *ngIf="isLoggedIn && role === 'PASSENGER'">
+          <li class="ba-nav-item">
+            <a class="ba-nav-link" routerLink="/search_flight" routerLinkActive="active">
+              <i class="fa-solid fa-magnifying-glass"></i> Search Flights
+            </a>
+          </li>
+          <li class="ba-nav-item">
+            <a class="ba-nav-link" routerLink="/my_booking" routerLinkActive="active">
+              <i class="fa-solid fa-suitcase"></i> My Bookings
+            </a>
+          </li>
+          <li class="ba-nav-item">
+            <a class="ba-nav-link" routerLink="/my_profile" routerLinkActive="active">
+              <i class="fa-solid fa-circle-user"></i> My Profile
+            </a>
+          </li>
+        </ng-container>
+
+        <ng-container *ngIf="isLoggedIn && role === 'PILOT'">
+          <li class="ba-nav-item">
+            <a class="ba-nav-link" routerLink="/assign_pilot" routerLinkActive="active">
+              <i class="fa-solid fa-calendar-days"></i> My Schedule
+            </a>
+          </li>
+          <li class="ba-nav-item">
+            <a class="ba-nav-link" routerLink="/my_profile" routerLinkActive="active">
+              <i class="fa-solid fa-circle-user"></i> My Profile
+            </a>
+          </li>
+        </ng-container>
+
+        <ng-container *ngIf="!isLoggedIn">
+          <li class="ba-nav-item">
+            <a class="ba-nav-link" href="#home" [class.active]="activeSection === 'home'" (click)="navigateToSection('home', $event)">
+              <i class="fa-solid fa-house"></i> Home
+            </a>
+          </li>
+          <li class="ba-nav-item">
+            <a class="ba-nav-link" href="#about" [class.active]="activeSection === 'about'" (click)="navigateToSection('about', $event)">
+              <i class="fa-solid fa-circle-info"></i> About Us
+            </a>
+          </li>
+          <li class="ba-nav-item">
+            <a class="ba-nav-link" href="#contact" [class.active]="activeSection === 'contact'" (click)="navigateToSection('contact', $event)">
+              <i class="fa-solid fa-envelope"></i> Contact
+            </a>
+          </li>
+          <li class="ba-nav-item">
+            <a class="ba-nav-link ba-nav-link--register" routerLink="/register">
+              <i class="fa-solid fa-user-plus"></i> Register
+            </a>
+          </li>
+          <li class="ba-nav-item">
+            <a class="ba-nav-link ba-nav-link--login" routerLink="/login">
+              <i class="fa-solid fa-right-to-bracket"></i> Login
+            </a>
+          </li>
+        </ng-container>
+
+        <ng-container *ngIf="isLoggedIn">
+          <li class="ba-nav-item ba-nav-user">
+            <div class="ba-user-chip">
+              <div class="ba-user-avatar">{{ username ? username.charAt(0).toUpperCase() : '?' }}</div>
+              <span class="ba-user-name">{{ username }}</span>
+              <span class="ba-user-role">{{ role }}</span>
+            </div>
+          </li>
+          <li class="ba-nav-item">
+            <button class="ba-logout-btn" (click)="logout()">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>Logout</span>
+            </button>
+          </li>
+        </ng-container>
+
+      </ul>
+    </div>
+
+  </div>
+</nav>
+
+<main class="ba-main">
+  <router-outlet></router-outlet>
+</main>

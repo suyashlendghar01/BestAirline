@@ -15,15 +15,21 @@ import { BookingsComponent } from './component/bookings/bookings.component';
 import { AssignPilotComponent } from './component/assign-pilot/assign-pilot.component';
 import { ProfilComponent } from './component/profil/profil.component';
 import { ViewuserComponent } from './component/viewuser/viewuser.component';
+import { SeatSelectionComponent } from './component/seat/seat.component';
+import { LandingComponent } from './component/landing/landing.component';
 
 import { HttpService } from '../services/http.service';
 import { AuthService } from '../services/auth.service';
+import { ForgotPasswordComponent } from './auth/forgot-password/forgot-password.component';
+import { ResetPasswordComponent } from './auth/reset-password/reset-password.component';
+import { ChatbotComponent } from './component/chatbot/chatbot.component';
 
 @NgModule({
   declarations: [
-    AppComponent, LoginComponent, RegisterComponent,
-    DashboardComponent, FlightComponent, FlightSearchComponent,
-    BookingsComponent, AssignPilotComponent, ProfilComponent, ViewuserComponent
+    AppComponent, LoginComponent, RegisterComponent, ForgotPasswordComponent,
+    ResetPasswordComponent, DashboardComponent, FlightComponent, FlightSearchComponent,
+    BookingsComponent, AssignPilotComponent, ProfilComponent,
+    ViewuserComponent, SeatSelectionComponent, LandingComponent, ChatbotComponent
   ],
   imports: [
     BrowserModule, AppRoutingModule, FormsModule,
